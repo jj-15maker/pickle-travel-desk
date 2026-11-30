@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>피클 여행 비서실</title>
+<meta name="description" content="혜성님 전용 여행 비서실 — 여행 일정과 예약을 PIN으로 열어 보는 개인 페이지입니다." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#F7F5EE" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="피클 여행" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="assets/favicon.png" sizes="64x64" />
+<link rel="apple-touch-icon" href="assets/icon-180.png" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+<!-- 잠금 화면 -->
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <img class="lock-avatar" src="assets/icon-192.png" alt="피클 캐릭터" width="64" height="64" />
+    <p class="lock-kicker">ㅍ 피클 여행 비서실</p>
+    <h2>혜성님 전용 여행 비서실</h2>
+    <p class="lock-sub" id="lock-sub">PIN을 입력해 주세요</p>
+    <form id="lock-form" autocomplete="off">
+      <input id="lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+             placeholder="••••••" aria-label="PIN 번호" autocomplete="off" />
+      <label class="lock-remember">
+        <input type="checkbox" id="lock-remember" checked />
+        <span>이 기기에서 기억하기</span>
+      </label>
+      <button type="submit" class="lock-btn" id="lock-submit">잠금 해제</button>
+      <p class="lock-error" id="lock-error" hidden></p>
+    </form>
+    <p class="lock-foot">PIN은 이 기기에만 저장되고, 여행 데이터는 암호화되어 있습니다.</p>
+  </div>
+</div>
+
+<div class="app" id="dash" hidden>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-avatar" src="assets/icon-192.png" alt="피클" width="40" height="40" />
+      <div class="brand-text">
+        <h1><span class="brand-mark">ㅍ</span> 피클 여행 비서실</h1>
+        <p>혜성님의 여행만 모아서 정리했어요</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="live" aria-label="실시간 상태"><span class="live-dot"></span><span id="live-label">LIVE</span></div>
+      <button class="lockbtn" id="lockbtn" aria-label="잠금" title="잠금" hidden>🔒</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero" aria-label="피클 인사">
+    <img src="assets/pickle-travel-desk.png" alt="책상에 앉아 여행을 정리하는 피클 캐릭터" />
+    <div class="bubble">
+      <div class="bubble-head">
+        <img src="assets/icon-180.png" alt="" width="16" height="16" />
+        <span>피클</span>
+      </div>
+      <p id="hero-bubble">다가오는 여행 2건, 확정 예약 8건 챙겨 뒀어요!</p>
+    </div>
+  </section>
+
+  <section class="stats" id="stats" aria-label="요약"></section>
+
+  <div class="section-head">
+    <h2>다가오는 여행</h2>
+    <span id="trip-count" class="section-meta"></span>
+  </div>
+  <section class="trip-grid" id="trip-grid"></section>
+
+  <div class="section-head">
+    <h2>이동 &amp; 알림</h2>
+    <span class="section-meta">피클이 챙겨 두는 것들</span>
+  </div>
+  <section id="transit"></section>
+  <section class="card alerts" id="alerts"></section>
+
+  <div class="section-head">
+    <h2>날씨</h2>
+    <span class="section-meta" id="weather-meta"></span>
+  </div>
+  <section class="card weather" id="weather"></section>
+
+  <section class="tip card">
+    <div class="tip-icon">📲</div>
+    <div>
+      <strong>폰에 앱처럼 담아 두세요</strong>
+      <p>Safari는 공유 → <b>홈 화면에 추가</b>, Chrome은 ⋮ → <b>홈 화면에 추가</b>를 누르면 피클 여행 비서실이 앱처럼 열려요.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>피클이 정리한 페이지예요 · <span id="updated"></span></p>
+    <p class="attrib" id="attrib"></p>
+  </footer>
+</div>
+
+<div class="sheet-overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-bar">
+      <span class="sheet-grab"></span>
+      <button class="sheet-close" id="sheet-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

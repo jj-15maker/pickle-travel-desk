@@ -1,0 +1,7 @@
+# 평문 여행 데이터는 저장소에 올리지 않습니다 (data.enc.json 만 커밋)
+data.json
+*.raw.json
+*.pin
+.pin
+scripts/
+tools/
