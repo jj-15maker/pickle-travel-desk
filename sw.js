@@ -1,5 +1,6 @@
-/* 오프라인에서도 마지막으로 받은 화면을 열 수 있게 해 줍니다. */
-const CACHE = 'pickle-travel-desk-v2';
+/* 오프라인에서도 마지막으로 받은 화면을 열 수 있게 해 줍니다.
+   화면·스크립트·데이터는 네트워크 우선(실패하면 캐시), 이미지는 캐시 우선. */
+const CACHE = 'pickle-travel-desk-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +14,8 @@ const ASSETS = [
   './assets/icon-180.png',
   './assets/favicon.png'
 ];
+
+const NETWORK_FIRST = /(\.html$|\/$|app\.js|app\.css|data\.enc\.json|manifest\.webmanifest)/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -29,10 +32,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  if (req.url.endsWith('data.enc.json')) {
-    // 암호화된 데이터는 항상 새로 받고, 실패하면 저장된 것을 씁니다.
+  if (NETWORK_FIRST.test(new URL(req.url).pathname)) {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-store' }).then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy));
         return res;
