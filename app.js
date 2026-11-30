@@ -122,7 +122,7 @@
   function lockNow() {
     try { localStorage.removeItem(PIN_KEY); } catch (e) {}
     data = null;
-    ['#stats', '#trip-grid', '#transit', '#alerts', '#weather'].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ''; });
+    ['#stats', '#trip-grid', '#transit', '#alerts', '#weather', '#sheet-body'].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ''; });
     $('#hero-bubble').textContent = '';
     showLock();
   }
@@ -164,7 +164,9 @@
   }
 
   function mdToHtml(md) {
-    return esc(md).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    return esc(md)
+      .replace(/&amp;#xF8FF;/g, '&#xF8FF;')
+      .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
 
   function renderStats(d) {
@@ -281,6 +283,7 @@
     const overlay = $('#overlay');
     if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
+    $('#sheet-body').innerHTML = '';
     document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }

@@ -295,7 +295,7 @@ img { display: block; max-width: 100%; }
   padding-right: 34px;
 }
 
-.trip-sub { font-size: 10px; color: var(--ink-2); opacity: .85; letter-spacing: -.25px; margin-top: -4px; }
+.trip-sub { font-size: 10px; color: var(--ink-2); opacity: .85; letter-spacing: -.25px; margin-top: -4px; padding-right: 36px; }
 .trip-dates { font-size: 10px; font-weight: 700; color: var(--ink-2); letter-spacing: -.2px; }
 
 .trip-chips { display: flex; flex-wrap: wrap; gap: 4px; }
