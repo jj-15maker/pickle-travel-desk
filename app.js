@@ -345,7 +345,8 @@
 
   function bigSize(text, min, max) {
     const len = Array.from(String(text || '')).length;
-    return Math.max(min, Math.min(max, Math.floor(330 / Math.max(len, 1))));
+    const perLine = len <= 7 ? len : Math.ceil(len / 2);
+    return Math.max(min, Math.min(max, Math.floor(300 / Math.max(perLine, 1))));
   }
 
   function openBig(html) {
@@ -371,11 +372,12 @@
     const addr = x.addr || p.addr || '';
     const addrKo = x.addrKo || p.addrKo || '';
     const tel = x.tel || p.tel;
+    const addrHtml = String(addr).split('\n').map((ln) => esc(ln)).join('<br>');
     openBig(`
       <p class="big-kicker">${x.lang === 'ko' ? '기사님께 이 화면을 보여 주세요' : '運転手さんに見せてください · 기사님께 보여 주세요'}</p>
-      <div class="big-name" style="font-size:${bigSize(name, 26, 30)}px">${esc(name)}</div>
+      <div class="big-name" style="font-size:${bigSize(name, 26, 34)}px">${esc(name)}</div>
       ${x.reading ? `<p class="big-reading">${esc(x.reading)}</p>` : ''}
-      <div class="big-addr">${esc(addr)}${addrKo ? `<span>${esc(addrKo)}</span>` : ''}</div>
+      <div class="big-addr">${addrHtml}${addrKo ? `<span>${esc(addrKo)}</span>` : ''}</div>
       ${x.phrase ? `<div class="big-phrase">${esc(x.phrase)}<span>${esc(x.phraseKo || '')}</span></div>` : ''}
       ${tel ? `<p class="big-tel">☎ ${esc(tel)}</p>` : ''}
     `);
