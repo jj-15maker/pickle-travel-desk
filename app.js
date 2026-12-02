@@ -85,6 +85,7 @@
     $('#lockbtn').hidden = true;
     $('#lock').hidden = false;
     closeSheet();
+    closeUpdateModal();
     const err = $('#lock-error');
     if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
     setTimeout(() => { try { $('#lock-input').focus({ preventScroll: true }); } catch (e) {} }, 60);
@@ -151,6 +152,56 @@
       try { document.execCommand('copy'); done(); } catch (e) { toast('복사가 안 됐어요 — 길게 눌러 복사해 주세요'); }
       document.body.removeChild(ta);
     }
+  }
+
+  /* ---------------- 업데이트 요청 (수동 갱신) ---------------- */
+  const UPDATE_REQUEST = '지금까지 나눈 새 대화 내용, 새 메일, 최신 날씨를 확인해서 내 여행 대시보드(pickle-travel-desk) 바로 업데이트해 줘.';
+  const UPD_COPIED = '업데이트 요청 문구가 복사되었습니다. 피클 채팅창에 그대로 붙여넣기 해서 보내 주세요!';
+  const UPD_FAILED = '문구를 자동으로 복사하지 못했어요. 아래 문구를 길게 눌러 복사한 뒤 피클 채팅창에 붙여넣어 주세요.';
+
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    let ok = false;
+    try {
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function writeClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopy(text));
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  let updLastFocus = null;
+
+  function openUpdateModal(copied) {
+    updLastFocus = document.activeElement;
+    $('#upd-quote').textContent = UPDATE_REQUEST;
+    $('#upd-desc').textContent = copied ? UPD_COPIED : UPD_FAILED;
+    $('#upd-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { try { $('#upd-copy').focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+
+  function closeUpdateModal() {
+    const overlay = $('#upd-overlay');
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    if ($('#overlay') && $('#overlay').hidden) document.body.style.overflow = '';
+    if (updLastFocus && updLastFocus.focus) updLastFocus.focus({ preventScroll: true });
   }
 
   /* ---------------- render ---------------- */
@@ -428,9 +479,22 @@
   });
 
   $('#lockbtn').addEventListener('click', lockNow);
+
+  $('#updbtn').addEventListener('click', () => {
+    writeClipboard(UPDATE_REQUEST).then((copied) => openUpdateModal(copied));
+  });
+  $('#upd-copy').addEventListener('click', () => {
+    writeClipboard(UPDATE_REQUEST).then((copied) => {
+      $('#upd-desc').textContent = copied ? UPD_COPIED : '복사가 안 됐어요. 아래 문구를 길게 눌러 직접 복사해 주세요.';
+      if (copied) toast('문구를 다시 복사했어요');
+    });
+  });
+  $('#upd-close').addEventListener('click', closeUpdateModal);
+  $('#upd-overlay').addEventListener('click', (e) => { if (e.target.id === 'upd-overlay') closeUpdateModal(); });
   $('#sheet-close').addEventListener('click', closeSheet);
   $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') closeSheet(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdateModal(); });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

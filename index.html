@@ -52,6 +52,7 @@
     </div>
     <div class="top-actions">
       <div class="live" aria-label="실시간 상태"><span class="live-dot"></span><span id="live-label">LIVE</span></div>
+      <button class="updbtn" id="updbtn" type="button" aria-label="여행 대시보드 업데이트" title="피클에게 업데이트를 요청할 문구를 복사합니다"><span class="updbtn-icon" aria-hidden="true">🔄</span><span>업데이트</span></button>
       <button class="lockbtn" id="lockbtn" aria-label="잠금" title="잠금" hidden>🔒</button>
     </div>
   </header>
@@ -109,6 +110,20 @@
       <button class="sheet-close" id="sheet-close" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="upd-overlay" id="upd-overlay" hidden>
+  <div class="upd-modal" role="dialog" aria-modal="true" aria-labelledby="upd-title" aria-describedby="upd-desc">
+    <div class="upd-icon" aria-hidden="true">🔄</div>
+    <h3 id="upd-title">피클에게 업데이트를 부탁해요</h3>
+    <p class="upd-desc" id="upd-desc">업데이트 요청 문구가 복사되었습니다. 피클 채팅창에 그대로 붙여넣기 해서 보내 주세요!</p>
+    <div class="upd-quote" id="upd-quote" tabindex="0" role="textbox" aria-readonly="true" aria-label="업데이트 요청 문구"></div>
+    <div class="upd-actions">
+      <button class="upd-copy" id="upd-copy" type="button">문구 다시 복사</button>
+      <button class="upd-close" id="upd-close" type="button">닫기</button>
+    </div>
+    <p class="upd-hint">복사가 안 되면 위 문구를 길게 눌러 직접 복사해 주세요.</p>
   </div>
 </div>
 
