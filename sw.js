@@ -1,6 +1,6 @@
 /* 오프라인에서도 마지막으로 받은 화면을 열 수 있게 해 줍니다.
    화면·스크립트·데이터는 네트워크 우선(실패하면 캐시), 이미지는 캐시 우선. */
-const CACHE = 'pickle-travel-desk-v4';
+const CACHE = 'pickle-travel-desk-v5';
 const ASSETS = [
   './',
   './index.html',
