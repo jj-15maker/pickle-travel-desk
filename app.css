@@ -68,6 +68,9 @@ img { display: block; max-width: 100%; }
   font-weight: 800;
   letter-spacing: -.4px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .brand-mark {
@@ -809,14 +812,25 @@ img { display: block; max-width: 100%; }
   letter-spacing: -.2px;
 }
 
-@media (max-width: 404px) {
+@media (max-width: 459px) {
   .topbar { padding: 14px 12px 6px; gap: 8px; }
   .brand { gap: 8px; }
   .brand-avatar { width: 36px; height: 36px; border-radius: 12px; }
-  .brand-text h1 { font-size: 14.5px; }
+  .brand-text h1 { font-size: 15px; }
   .brand-text p { display: none; }
   .live { font-size: 9.5px; padding: 6px 8px; }
-  .updbtn { font-size: 10px; padding: 7px 9px 7px 8px; }
+  .updbtn { font-size: 10px; padding: 7px 9px 7px 8px; gap: 3px; }
+}
+
+@media (max-width: 414px) {
+  .topbar { gap: 6px; }
+  .top-actions { gap: 5px; }
+  .brand-text h1 { font-size: 14.5px; }
+  .live-date { display: none; }
+}
+
+@media (max-width: 350px) {
+  .live { display: none; }
 }
 
 /* ---------- lock screen ---------- */

@@ -209,7 +209,7 @@
     $('#hero-bubble').textContent = d.site.heroBubble;
     const dateLabel = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
       .format(new Date()).replace(/\.\s?/g, '.').replace(/\.$/, '');
-    $('#live-label').textContent = `LIVE · ${dateLabel}`;
+    $('#live-label').textContent = `· ${dateLabel}`;
     $('#updated').textContent = d.site.updatedLabel;
     $('#attrib').innerHTML = d.weather && d.weather.attribution ? mdToHtml(d.weather.attribution) : '';
   }
