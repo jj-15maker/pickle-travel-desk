@@ -951,3 +951,305 @@ img { display: block; max-width: 100%; }
   line-height: 1.5;
   letter-spacing: -.2px;
 }
+
+/* ---------- 여행 도구: 공통 카드 제목 ---------- */
+.card-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-title b { font-size: 12px; font-weight: 800; letter-spacing: -.35px; }
+.card-title span { font-size: 9.5px; color: var(--muted); letter-spacing: -.2px; }
+
+/* ---------- 엔화 → 원화 계산기 ---------- */
+.fx { padding: 14px; margin-bottom: 11px; }
+
+.fx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fx-head b { font-size: 12px; font-weight: 800; letter-spacing: -.35px; }
+.fx-head span { font-size: 9.6px; color: var(--muted); letter-spacing: -.2px; flex: none; }
+
+.fx-input-wrap {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FBF9F3;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 9px 14px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.fx-input-wrap:focus-within { border-color: #C3D9A4; background: #fff; box-shadow: 0 0 0 4px rgba(127, 180, 67, .13); }
+
+.fx-cur { flex: none; font-size: 13px; font-weight: 800; color: var(--muted); }
+
+#fx-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+  color: var(--ink);
+  text-align: right;
+  outline: none;
+}
+#fx-input::placeholder { color: #CFC7B7; font-weight: 700; }
+
+.fx-result { margin-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fx-result b { font-size: 21px; font-weight: 800; letter-spacing: -.7px; color: #4E7F26; }
+.fx-result span { font-size: 9.5px; color: var(--muted); letter-spacing: -.2px; text-align: right; line-height: 1.35; }
+
+.fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fx-chip {
+  border: 1px solid #E4DECE;
+  background: #FFFDF7;
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  cursor: pointer;
+  transition: transform .14s ease, background .14s ease;
+}
+.fx-chip:active { transform: scale(.96); background: #F3EFE3; }
+
+.fx-foot { margin-top: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.fx-foot span { font-size: 9.3px; color: var(--muted); line-height: 1.45; letter-spacing: -.2px; }
+.fx-foot button {
+  flex: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  cursor: pointer;
+}
+
+.fx-edit-wrap {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FBF9F3;
+  border: 1px dashed #DED7C6;
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+.fx-edit-wrap[hidden] { display: none; }
+.fx-edit-wrap label { flex: none; font-size: 9.6px; color: var(--muted); letter-spacing: -.2px; }
+#fx-rate-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink);
+  outline: none;
+}
+#fx-rate-input:focus { border-color: #C3D9A4; }
+#fx-rate-save, #fx-rate-reset {
+  flex: none;
+  border: none;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-family: inherit;
+  font-size: 9.6px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  cursor: pointer;
+}
+#fx-rate-save { background: linear-gradient(160deg, #93C15B, #6FA33C); color: #fff; }
+#fx-rate-reset { background: #F1EDE2; color: var(--ink-2); }
+
+/* ---------- 일본어 회화 ---------- */
+.phrases { padding: 10px 14px 6px; margin-bottom: 11px; }
+.phrases .card-title { padding-bottom: 6px; }
+
+.phrase-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: 10px 2px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.phrase-main { min-width: 0; }
+.phrase-jp { display: block; font-size: 13px; font-weight: 800; letter-spacing: -.2px; color: var(--ink); line-height: 1.35; }
+.phrase-ko { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); letter-spacing: -.2px; line-height: 1.4; }
+.phrase-go {
+  flex: none;
+  font-size: 9px;
+  font-weight: 800;
+  color: #5C8F2C;
+  background: var(--green-soft);
+  border-radius: 999px;
+  padding: 4px 7px;
+  letter-spacing: -.1px;
+}
+
+/* ---------- 큰 글씨 바로가기 ---------- */
+.bigs { padding: 14px; }
+.bigs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.big-chip {
+  border: 1px solid #D7E5C4;
+  background: var(--green-soft);
+  color: #4E7F26;
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -.25px;
+  cursor: pointer;
+  transition: transform .14s ease, background .14s ease;
+}
+.big-chip:active { transform: scale(.96); background: #E1EDCE; }
+
+/* ---------- 장소 카드 ---------- */
+.place { background: #fff; border-radius: 18px; padding: 12px 13px; box-shadow: var(--shadow-sm); }
+.place + .place { margin-top: 8px; }
+.place-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.place-head b { font-size: 11.5px; font-weight: 800; letter-spacing: -.3px; }
+.place-note { margin: 4px 0 0; font-size: 9.8px; color: var(--muted); letter-spacing: -.2px; line-height: 1.45; }
+.place-addr { margin: 6px 0 0; font-size: 10px; color: var(--ink-2); line-height: 1.5; letter-spacing: -.2px; }
+.place-addr span { color: var(--muted); }
+.place-actions { display: flex; gap: 6px; margin-top: 9px; }
+
+.place-map, .taxi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 11px;
+  padding: 7px 11px;
+  font-family: inherit;
+  font-size: 10.3px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .14s ease;
+}
+.place-map { background: #EEF3FB; color: #4168C4; border: 1px solid #D9E3F7; }
+.taxi-btn { background: #FFF3E6; color: #B26A26; border: 1px solid #F2DFC6; flex: none; }
+.place-map:active, .taxi-btn:active { transform: scale(.96); }
+
+.booking-map { margin-top: 8px; }
+
+.mini-map {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  border: 1px solid #D9E3F7;
+  background: #EEF3FB;
+  color: #4168C4;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 8.6px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+  text-decoration: none;
+  vertical-align: 1px;
+}
+
+/* ---------- 예약번호 복사 칩 ---------- */
+.code-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.code-row .code { margin-top: 0; }
+.code.is-done { border-style: solid; border-color: #9BC46B; background: var(--green-soft); color: #4E7F26; }
+.code.is-done i { opacity: .9; }
+
+/* ---------- 큰 글씨 모달 ---------- */
+.big-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  background: rgba(36, 30, 20, .52);
+  backdrop-filter: blur(3px);
+  animation: fade .18s ease;
+}
+.big-overlay[hidden] { display: none; }
+
+.big-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #fff;
+  border-radius: 26px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(30, 22, 12, .3);
+  animation: pop .22s cubic-bezier(.2, .8, .3, 1);
+}
+
+.big-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #F4F1E8;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.big-kicker { margin: 0 0 12px; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: -.1px; }
+
+.big-name { font-size: 26px; font-weight: 900; letter-spacing: -.8px; line-height: 1.25; word-break: keep-all; }
+.big-reading { margin: 7px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: -.2px; }
+
+.big-addr {
+  margin: 14px 0 0;
+  padding: 13px 12px;
+  background: #FBF9F3;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -.4px;
+  word-break: keep-all;
+}
+.big-addr span { display: block; margin-top: 5px; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.5; letter-spacing: -.2px; }
+
+.big-phrase { margin: 14px 0 0; font-size: 19px; font-weight: 900; color: #4E7F26; line-height: 1.4; letter-spacing: -.4px; word-break: keep-all; }
+.big-phrase span { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: -.2px; }
+
+.big-tel { margin: 12px 0 0; font-size: 11px; font-weight: 700; color: var(--ink-2); letter-spacing: .2px; }
+
+.big-jp { font-size: 34px; font-weight: 900; line-height: 1.3; letter-spacing: -.5px; word-break: keep-all; }
+.big-ko {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.4px;
+  color: var(--ink-2);
+}

@@ -86,6 +86,7 @@
     $('#lock').hidden = false;
     closeSheet();
     closeUpdateModal();
+    closeBig();
     const err = $('#lock-error');
     if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
     setTimeout(() => { try { $('#lock-input').focus({ preventScroll: true }); } catch (e) {} }, 60);
@@ -100,12 +101,16 @@
   }
 
   function renderAll(d) {
+    indexPlaces(d);
     renderHero(d);
     renderStats(d);
     renderTrips(d);
     renderTransit(d);
     renderAlerts(d);
     renderWeather(d);
+    renderFx(d);
+    renderPhrases(d);
+    renderBigs(d);
     hideLock();
   }
 
@@ -123,8 +128,9 @@
   function lockNow() {
     try { localStorage.removeItem(PIN_KEY); } catch (e) {}
     data = null;
-    ['#stats', '#trip-grid', '#transit', '#alerts', '#weather', '#sheet-body'].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ''; });
+    ['#stats', '#trip-grid', '#transit', '#alerts', '#weather', '#sheet-body', '#fx', '#phrases', '#bigs'].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ''; });
     $('#hero-bubble').textContent = '';
+    closeBig();
     showLock();
   }
 
@@ -137,8 +143,8 @@
     toast._t = setTimeout(() => el.classList.remove('show'), 1600);
   }
 
-  function copyText(text) {
-    const done = () => toast('예약번호를 복사했어요');
+  function copyText(text, msg) {
+    const done = () => toast(msg || '예약번호를 복사했어요');
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done).catch(fallback);
     } else fallback();
@@ -318,6 +324,223 @@
       </div>`).join('');
   }
 
+  /* ---------------- 지도 · 장소 ---------------- */
+  const placeIndex = {};
+
+  function indexPlaces(d) {
+    Object.keys(placeIndex).forEach((k) => delete placeIndex[k]);
+    (d.trips || []).forEach((t) => (t.places || []).forEach((p) => { placeIndex[p.id] = p; }));
+  }
+
+  function placeOf(trip, id) {
+    return (trip.places || []).find((p) => p.id === id) || placeIndex[id] || null;
+  }
+
+  function mapHref(p) {
+    return 'https://maps.google.com/?q=' + encodeURIComponent(p.map || p.addr || p.name);
+  }
+
+  /* ---------------- 큰 글씨 보기 ---------------- */
+  let bigLastFocus = null;
+
+  function bigSize(text, min, max) {
+    const len = Array.from(String(text || '')).length;
+    return Math.max(min, Math.min(max, Math.floor(330 / Math.max(len, 1))));
+  }
+
+  function openBig(html) {
+    bigLastFocus = document.activeElement;
+    $('#big-body').innerHTML = html;
+    $('#big-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { try { $('#big-close').focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+
+  function closeBig() {
+    const ov = $('#big-overlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    $('#big-body').innerHTML = '';
+    if ($('#overlay').hidden && $('#upd-overlay').hidden) document.body.style.overflow = '';
+    if (bigLastFocus && bigLastFocus.focus) bigLastFocus.focus({ preventScroll: true });
+  }
+
+  function openTaxi(p) {
+    const x = p.taxi || {};
+    const name = x.name || p.name;
+    const addr = x.addr || p.addr || '';
+    const addrKo = x.addrKo || p.addrKo || '';
+    const tel = x.tel || p.tel;
+    openBig(`
+      <p class="big-kicker">${x.lang === 'ko' ? '기사님께 이 화면을 보여 주세요' : '運転手さんに見せてください · 기사님께 보여 주세요'}</p>
+      <div class="big-name" style="font-size:${bigSize(name, 26, 30)}px">${esc(name)}</div>
+      ${x.reading ? `<p class="big-reading">${esc(x.reading)}</p>` : ''}
+      <div class="big-addr">${esc(addr)}${addrKo ? `<span>${esc(addrKo)}</span>` : ''}</div>
+      ${x.phrase ? `<div class="big-phrase">${esc(x.phrase)}<span>${esc(x.phraseKo || '')}</span></div>` : ''}
+      ${tel ? `<p class="big-tel">☎ ${esc(tel)}</p>` : ''}
+    `);
+  }
+
+  function openPhrase(p) {
+    openBig(`
+      <p class="big-kicker">현지에서 이 화면을 보여 주세요</p>
+      <div class="big-jp" style="font-size:${bigSize(p.jp, 24, 44)}px">${esc(p.jp)}</div>
+      <p class="big-reading">${esc(p.reading)}</p>
+      <div class="big-ko">${esc(p.ko)}</div>
+    `);
+  }
+
+  /* ---------------- 여행 도구: 엔화 계산기 ---------------- */
+  const FX_KEY = 'pickle-travel-desk:fx';
+  let fxRate = 0;
+  let fxBase = 100;
+  let fxJpy = 0;
+
+  function fmtNum(n, digits) {
+    try { return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: digits == null ? 4 : digits }); }
+    catch (e) { return String(n); }
+  }
+
+  function fxCalc() {
+    const out = $('#fx-out');
+    if (!out) return;
+    const krw = Math.round((fxJpy * fxRate) / (fxBase || 100));
+    out.textContent = krw.toLocaleString('ko-KR') + '원';
+    $('#fx-sub').textContent = fxJpy
+      ? `${fxJpy.toLocaleString('ko-KR')}엔 · 1엔 = ${fmtNum(fxRate / (fxBase || 100))}원`
+      : '금액을 입력하거나 아래 금액을 눌러 보세요';
+  }
+
+  function renderFx(d) {
+    const box = $('#fx');
+    const fx = d.tools && d.tools.fx;
+    if (!fx) { box.style.display = 'none'; return; }
+    box.style.display = '';
+
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(FX_KEY)); } catch (e) {}
+    const custom = !!(saved && Number(saved.rate) > 0);
+    fxBase = fx.base || 100;
+    fxRate = custom ? Number(saved.rate) : fx.rate;
+    fxJpy = 0;
+
+    const baseNote = `기준 100엔 = ${fmtNum(fx.rate)}원 · ${String(fx.date || '').replace(/-/g, '.')} ${fx.source || ''}`.trim();
+    const note = custom ? `직접 입력한 환율 · 100엔 = ${fmtNum(fxRate)}원` : baseNote;
+
+    box.innerHTML = `
+      <div class="fx-head"><b>엔화 → 원화 계산기</b><span id="fx-rate-label">100엔 = ${fmtNum(fxRate)}원</span></div>
+      <div class="fx-input-wrap">
+        <span class="fx-cur">¥</span>
+        <input id="fx-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="엔화 금액" />
+        <span class="fx-cur">엔</span>
+      </div>
+      <div class="fx-result"><b id="fx-out">0원</b><span id="fx-sub">금액을 입력하거나 아래 금액을 눌러 보세요</span></div>
+      <div class="fx-chips">${(fx.chips || []).map((c) => `<button class="fx-chip" type="button" data-jpy="${c}">${Number(c).toLocaleString('ko-KR')}엔</button>`).join('')}</div>
+      <div class="fx-foot">
+        <span id="fx-note">${esc(note)}</span>
+        <button id="fx-edit" type="button">환율 수정</button>
+      </div>
+      <div class="fx-edit-wrap" id="fx-edit-wrap" hidden>
+        <label for="fx-rate-input">100엔 =</label>
+        <input id="fx-rate-input" type="text" inputmode="decimal" value="${fmtNum(fxRate)}" aria-label="100엔 기준 환율" />
+        <button id="fx-rate-save" type="button">적용</button>
+        <button id="fx-rate-reset" type="button">기본값</button>
+      </div>`;
+
+    const input = $('#fx-input');
+    if (input) {
+      input.addEventListener('input', () => {
+        const digits = input.value.replace(/[^\d]/g, '').slice(0, 9);
+        fxJpy = Number(digits) || 0;
+        input.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+        try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+        fxCalc();
+      });
+    }
+
+    box.querySelectorAll('[data-jpy]').forEach((b) => {
+      b.addEventListener('click', () => {
+        fxJpy = Number(b.dataset.jpy) || 0;
+        if (input) input.value = fxJpy.toLocaleString('ko-KR');
+        fxCalc();
+      });
+    });
+
+    $('#fx-edit').addEventListener('click', () => {
+      const wrap = $('#fx-edit-wrap');
+      wrap.hidden = !wrap.hidden;
+      if (!wrap.hidden) {
+        $('#fx-rate-input').value = fxRate;
+        try { $('#fx-rate-input').focus({ preventScroll: true }); } catch (e) {}
+      }
+    });
+
+    $('#fx-rate-save').addEventListener('click', () => {
+      const v = Number(String($('#fx-rate-input').value).replace(/[^\d.]/g, ''));
+      if (!v || v <= 0 || v > 10000) { toast('환율을 다시 확인해 주세요'); return; }
+      fxRate = v;
+      try { localStorage.setItem(FX_KEY, JSON.stringify({ rate: v, savedAt: new Date().toISOString() })); } catch (e) {}
+      $('#fx-rate-label').textContent = `100엔 = ${fmtNum(fxRate)}원`;
+      $('#fx-note').textContent = `직접 입력한 환율 · 100엔 = ${fmtNum(fxRate)}원`;
+      $('#fx-edit-wrap').hidden = true;
+      fxCalc();
+      toast('환율을 적용했어요');
+    });
+
+    $('#fx-rate-reset').addEventListener('click', () => {
+      try { localStorage.removeItem(FX_KEY); } catch (e) {}
+      fxRate = fx.rate;
+      $('#fx-rate-input').value = fmtNum(fxRate);
+      $('#fx-rate-label').textContent = `100엔 = ${fmtNum(fxRate)}원`;
+      $('#fx-note').textContent = baseNote;
+      fxCalc();
+      toast('기본 환율로 돌렸어요');
+    });
+
+    fxCalc();
+  }
+
+  /* ---------------- 여행 도구: 일본어 회화 ---------------- */
+  function renderPhrases(d) {
+    const box = $('#phrases');
+    const list = (d.tools && d.tools.phrases) || [];
+    if (!list.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = `
+      <div class="card-title"><b>일본어 회화</b><span>누르면 큰 글씨로 커져요</span></div>
+      ${list.map((p) => `
+        <button class="phrase-row" type="button" data-phrase="${esc(p.id)}">
+          <span class="phrase-main"><span class="phrase-jp">${esc(p.jp)}</span><span class="phrase-ko">${esc(p.ko)}</span></span>
+          <span class="phrase-go">크게</span>
+        </button>`).join('')}`;
+    box.querySelectorAll('[data-phrase]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const p = list.find((x) => x.id === el.dataset.phrase);
+        if (p) openPhrase(p);
+      });
+    });
+  }
+
+  /* ---------------- 여행 도구: 큰 글씨 바로가기 ---------------- */
+  function renderBigs(d) {
+    const box = $('#bigs');
+    const ids = (d.tools && d.tools.bigList) || [];
+    const list = ids.map((id) => placeIndex[id]).filter(Boolean);
+    if (!list.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = `
+      <div class="card-title"><b>큰 글씨로 보여 주기</b><span>기사님·직원분께 화면째로</span></div>
+      <div class="bigs-chips">
+        ${list.map((p) => `<button class="big-chip" type="button" data-bigplace="${esc(p.id)}">${esc(String(p.name).split(' (')[0])}</button>`).join('')}
+      </div>`;
+    box.querySelectorAll('[data-bigplace]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const p = placeIndex[el.dataset.bigplace];
+        if (p) openTaxi(p);
+      });
+    });
+  }
+
   /* ---------------- 상세 시트 ---------------- */
   let lastFocus = null;
 
@@ -351,17 +574,38 @@
       <div class="day">
         <div class="day-head"><b>${esc(day.date)}</b><span>${esc(day.title)}</span></div>
         <ul class="tl">
-          ${day.items.map((i) => `<li class="${TAG_CLASS[i.tag] || ''}"><time>${esc(i.time)}</time><span>${esc(i.text)}</span></li>`).join('')}
+          ${day.items.map((i) => {
+            const p = i.place ? placeOf(t, i.place) : null;
+            return `<li class="${TAG_CLASS[i.tag] || ''}"><time>${esc(i.time)}</time><span>${esc(i.text)}${p ? ` <a class="mini-map" href="${esc(mapHref(p))}" target="_blank" rel="noopener">지도</a>` : ''}</span></li>`;
+          }).join('')}
         </ul>
       </div>`).join('');
 
-    const bookingsHtml = t.bookings.map((b) => `
+    const placesHtml = (t.places || []).map((p) => `
+      <div class="place">
+        <div class="place-head">
+          <b>${esc(p.name)}</b>
+          ${p.taxi ? `<button class="taxi-btn" type="button" data-taxi="${esc(p.id)}">큰 글씨</button>` : ''}
+        </div>
+        ${p.note ? `<p class="place-note">${esc(p.note)}</p>` : ''}
+        <p class="place-addr">${esc(p.addr)}${p.addrKo ? `<br><span>${esc(p.addrKo)}</span>` : ''}${p.tel ? `<br>☎ ${esc(p.tel)}` : ''}</p>
+        <div class="place-actions">
+          <a class="place-map" href="${esc(mapHref(p))}" target="_blank" rel="noopener">🗺️ 지도 열기</a>
+        </div>
+      </div>`).join('');
+
+    const bookingsHtml = t.bookings.map((b) => {
+      const codes = String(b.code).split('·').map((s) => s.trim()).filter(Boolean);
+      const bp = b.place ? placeOf(t, b.place) : null;
+      return `
       <div class="booking">
         <div class="booking-head"><b>${esc(b.title)}</b><span class="btype">${esc(b.type)}</span></div>
         <ul>${b.rows.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
-        <button class="code" data-copy="${esc(b.code)}" aria-label="예약번호 복사">${esc(b.code)} <i>복사</i></button>
+        <div class="code-row">${codes.map((c) => `<button class="code" type="button" data-copy="${esc(c)}" aria-label="예약번호 ${esc(c)} 복사"><span>${esc(c)}</span><i>복사</i></button>`).join('')}</div>
+        ${bp ? `<div class="booking-map"><a class="place-map" href="${esc(mapHref(bp))}" target="_blank" rel="noopener">🗺️ ${esc(bp.name)} 지도</a></div>` : ''}
         ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
-      </div>`).join('');
+      </div>`;
+    }).join('');
 
     const checkHtml = t.checklist.map((c) => `
       <label class="check">
@@ -393,6 +637,11 @@
       </div>
 
       <div class="block">
+        <h4>장소 · 지도<span>탭하면 구글 지도</span></h4>
+        ${placesHtml}
+      </div>
+
+      <div class="block">
         <h4>예약 ${t.bookings.length}건<span>번호를 누르면 복사돼요</span></h4>
         ${bookingsHtml}
       </div>
@@ -412,7 +661,25 @@
 
     const body = $('#sheet-body');
     body.querySelectorAll('[data-copy]').forEach((el) => {
-      el.addEventListener('click', () => copyText(el.dataset.copy));
+      el.addEventListener('click', () => {
+        copyText(el.dataset.copy, '예약번호를 복사했어요');
+        const tag = el.querySelector('i');
+        if (tag) {
+          tag.textContent = '복사됨 ✓';
+          el.classList.add('is-done');
+          clearTimeout(el._copyTimer);
+          el._copyTimer = setTimeout(() => {
+            tag.textContent = '복사';
+            el.classList.remove('is-done');
+          }, 1600);
+        }
+      });
+    });
+    body.querySelectorAll('[data-taxi]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const p = placeOf(t, el.dataset.taxi);
+        if (p) openTaxi(p);
+      });
     });
     body.querySelectorAll('[data-check]').forEach((input) => {
       input.addEventListener('change', () => {
@@ -490,11 +757,14 @@
     });
   });
   $('#upd-close').addEventListener('click', closeUpdateModal);
+  $('#big-close').addEventListener('click', closeBig);
+  $('#big-overlay').addEventListener('click', (e) => { if (e.target.id === 'big-overlay') closeBig(); });
   $('#upd-overlay').addEventListener('click', (e) => { if (e.target.id === 'upd-overlay') closeUpdateModal(); });
   $('#sheet-close').addEventListener('click', closeSheet);
   $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') closeSheet(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdateModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBig(); });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

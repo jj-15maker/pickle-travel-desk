@@ -89,6 +89,14 @@
   </div>
   <section class="card weather" id="weather"></section>
 
+  <div class="section-head">
+    <h2>여행 도구</h2>
+    <span class="section-meta">엔화 계산 · 회화 · 큰 글씨</span>
+  </div>
+  <section class="card fx" id="fx" aria-label="엔화 원화 계산기"></section>
+  <section class="card phrases" id="phrases" aria-label="일본어 회화 카드"></section>
+  <section class="card bigs" id="bigs" aria-label="큰 글씨로 보여주기"></section>
+
   <section class="tip card">
     <div class="tip-icon">📲</div>
     <div>
@@ -124,6 +132,13 @@
       <button class="upd-close" id="upd-close" type="button">닫기</button>
     </div>
     <p class="upd-hint">복사가 안 되면 위 문구를 길게 눌러 직접 복사해 주세요.</p>
+  </div>
+</div>
+
+<div class="big-overlay" id="big-overlay" hidden>
+  <div class="big-card" role="dialog" aria-modal="true" aria-label="큰 글씨 보기">
+    <button class="big-close" id="big-close" aria-label="닫기">✕</button>
+    <div class="big-body" id="big-body"></div>
   </div>
 </div>
 
