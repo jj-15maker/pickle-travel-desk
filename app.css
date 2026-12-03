@@ -70,7 +70,7 @@ button { font-family: inherit; }
   justify-content: space-between;
   gap: 10px;
   padding: 0 16px;
-  background: rgba(247, 245, 238, .94);
+  background: rgba(247, 245, 238, .985);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid transparent;
@@ -171,6 +171,7 @@ button { font-family: inherit; }
 .view {
   padding: 4px 16px calc(var(--tabbar) + 30px + env(safe-area-inset-bottom));
   outline: none;
+  overflow-x: clip;
 }
 
 /* ───────── 하단 탭바 ───────── */
@@ -1011,11 +1012,12 @@ button { font-family: inherit; }
 .tool-go { flex: none; color: var(--muted); font-size: 18px; }
 
 /* 계산기 */
-.calc { display: grid; gap: 10px; }
+.calc { display: grid; gap: 10px; min-width: 0; }
 .calc-field {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   min-height: 58px;
   padding: 8px 14px;
   border-radius: 14px;
@@ -1025,7 +1027,8 @@ button { font-family: inherit; }
 .calc-field:focus-within { border-color: #9BC46B; box-shadow: 0 0 0 3px rgba(127, 180, 67, .14); }
 .calc-cur { flex: none; font-size: 18px; font-weight: 800; color: var(--ink-2); }
 .calc-field input {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   border: 0;
   background: none;

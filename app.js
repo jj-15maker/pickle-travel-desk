@@ -736,8 +736,6 @@
     const out = [];
     if (t.id === 'fukuoka' && data.vjw) out.push('<button class="btn btn-sm btn-primary" type="button" data-act="qr">📷 비짓재팬 QR</button>');
     (t.cards || []).forEach((c) => out.push('<button class="btn btn-sm" type="button" data-act="card" data-card="' + esc(c.id) + '" data-trip="' + esc(t.id) + '">' + c.emoji + ' ' + esc(shortTitle(c.title)) + '</button>'));
-    out.push('<button class="btn btn-sm" type="button" data-act="places" data-trip="' + esc(t.id) + '">🗺️ 지도</button>');
-    out.push('<button class="btn btn-sm" type="button" data-act="checklist" data-trip="' + esc(t.id) + '">✅ 준비물</button>');
     return out.join('');
   }
 
@@ -867,6 +865,14 @@
     return String(s).length > 14 ? String(s).slice(0, 14) + '…' : String(s);
   }
 
+  function placesHTML(t) {
+    return '<div class="card">' + (t.places || []).map((p) => '<div class="place"><div class="place-head"><b>' + esc(p.name) + '</b>' +
+      (p.taxi ? '<button class="btn btn-sm" type="button" data-act="taxi" data-place="' + esc(p.id) + '">🚕 큰 글씨</button>' : '') + '</div>' +
+      (p.note ? '<p class="place-note">' + esc(p.note) + '</p>' : '') +
+      '<p class="place-addr">' + esc(p.addr || '') + (p.addrKo ? '<br>' + esc(p.addrKo) : '') + (p.tel ? '<br>☎ ' + esc(p.tel) : '') + '</p>' +
+      '<div class="place-actions"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ 지도 열기</a></div></div>').join('') + '</div>';
+  }
+
   function bookSection(t) {
     const bookings = (t.bookings || []).map((b) => {
       const codes = String(b.code || '').split('·').map((s) => s.trim()).filter(Boolean);
@@ -890,7 +896,10 @@
     return '<div style="margin-top:12px">' +
       (cards ? '<section class="sec" style="margin-top:6px"><h2>예약 상품</h2><span>누르면 상세</span></section>' + cards : '') +
       '<section class="sec"><h2>예약 ' + (t.bookings || []).length + '건</h2><span>번호를 누르면 복사돼요</span></section>' +
-      bookings + wish + '</div>';
+      bookings +
+      (wish ? wish : '') +
+      '<section class="sec"><h2>장소</h2><span>지도 · 택시 큰 글씨</span></section>' + placesHTML(t) +
+      '</div>';
   }
 
   function codeBtn(code) {
@@ -1113,12 +1122,7 @@
 
   function openPlacesSheet(tripId) {
     const trips = tripId ? (data.trips || []).filter((t) => t.id === tripId) : (data.trips || []);
-    const html = trips.map((t) => '<section class="sec" style="margin-top:8px"><h2>' + t.emoji + ' ' + esc(t.title) + '</h2></section>' +
-      '<div class="card">' + (t.places || []).map((p) => '<div class="place"><div class="place-head"><b>' + esc(p.name) + '</b>' +
-        (p.taxi ? '<button class="btn btn-sm" type="button" data-act="taxi" data-place="' + esc(p.id) + '">🚕 큰 글씨</button>' : '') + '</div>' +
-        (p.note ? '<p class="place-note">' + esc(p.note) + '</p>' : '') +
-        '<p class="place-addr">' + esc(p.addr || '') + (p.addrKo ? '<br>' + esc(p.addrKo) : '') + (p.tel ? '<br>☎ ' + esc(p.tel) : '') + '</p>' +
-        '<div class="place-actions"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ 지도 열기</a></div></div>').join('') + '</div>').join('');
+    const html = trips.map((t) => '<section class="sec" style="margin-top:8px"><h2>' + t.emoji + ' ' + esc(t.title) + '</h2></section>' + placesHTML(t)).join('');
     return openSheet('지도 · 장소', '숙소·공항·병원을 바로 열어요', html);
   }
 
