@@ -1391,7 +1391,7 @@
     if (!p) return;
     openFull('<div class="qr-full"><img src="' + p.qr + '" alt="' + esc(p.en) + ' 비짓재팬 QR" />' +
       '<p><b>' + esc(p.ko) + '</b> · ' + esc(p.en) + '</p>' +
-      '<p style="font-size:14px;color:#666">입국심사·세관 공용 QR · 폰 밝기를 최대로</p></div>', { bright: true });
+      '<p style="font-size:14px;color:#666">입국심사·세관 공용 QR · 폰 밝기를 최대로</p></div>', { bright: true, fullscreen: true });
   }
 
   function bigSize(text, min, max) {
