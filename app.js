@@ -561,7 +561,7 @@
           '<span class="wx-temp">' + lw.now.temp + '°</span>' +
           '<span class="wx-desc">' + esc(lw.now.desc) + '</span></div>' +
           (lw.today ? '<div class="wx-range">최고 ' + lw.today.max + '° · 최저 ' + lw.today.min + '°' +
-            (lw.today.rain != null ? ' · 강수 ' + lw.today.rain + '%' : '') + '</div>' : '');
+            (lw.today.rain != null ? ' · 강수확률 최대 ' + lw.today.rain + '%' : '') + '</div>' : '');
       } else if (fb) {
         nowHtml = '<div class="wx-now"><span class="wx-emoji" aria-hidden="true">🌡️</span>' +
           '<span class="wx-desc">' + esc(fb.now || '') + '</span></div>' +
