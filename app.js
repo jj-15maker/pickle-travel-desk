@@ -735,7 +735,7 @@
   function quickActions(t) {
     const out = [];
     if (t.id === 'fukuoka' && data.vjw) out.push('<button class="btn btn-sm btn-primary" type="button" data-act="qr">📷 비짓재팬 QR</button>');
-    (t.cards || []).forEach((c) => out.push('<button class="btn btn-sm" type="button" data-act="card" data-card="' + esc(c.id) + '" data-trip="' + esc(t.id) + '">' + c.emoji + ' ' + esc(shortTitle(c.title)) + '</button>'));
+    (t.cards || []).forEach((c) => out.push('<button class="btn btn-sm" type="button" data-act="card" data-card="' + esc(c.id) + '" data-trip="' + esc(t.id) + '">' + c.emoji + ' ' + esc(c.short || shortTitle(c.title)) + '</button>'));
     return out.join('');
   }
 
