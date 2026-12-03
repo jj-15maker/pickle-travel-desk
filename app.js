@@ -324,7 +324,7 @@
       return { per100: krw * 100, source: 'open.er-api.com', at: parseApiTime(json.time_last_update_utc) };
     } catch (e) { lastErr = e; }
     try {
-      const res = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW', { cache: 'no-store' });
+      const res = await fetch('https://api.frankfurter.dev/v1/latest?base=JPY&symbols=KRW', { cache: 'no-store' });
       if (!res.ok) throw new Error('fx2 ' + res.status);
       const json = await res.json();
       const krw = json && json.rates && json.rates.KRW;
