@@ -709,7 +709,8 @@ button { font-family: inherit; }
 .seg.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
 
 .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.quick-row .btn { flex: 0 1 auto; }
+.quick-row .btn { flex: 1 1 calc(50% - 4px); min-width: 0; padding-left: 10px; padding-right: 10px; }
+.quick-row .btn-primary { flex-basis: 100%; }
 
 /* ───────── 일정 아코디언 ───────── */
 .day {
@@ -1312,7 +1313,7 @@ button { font-family: inherit; }
 .full-overlay.qr-bright .full-close { background: #EFEFEF; }
 .full-overlay.qr-bright .full-body { color: #111; padding: 56px 16px 16px; }
 .qr-full { text-align: center; }
-.qr-full img { width: min(94vw, 520px); margin: 0 auto; image-rendering: pixelated; }
+.qr-full img { width: min(88vw, 348px); margin: 0 auto; image-rendering: pixelated; }
 .qr-full p { margin: 10px 0 0; font-size: 16px; color: #333; }
 
 /* ───────── 토스트 ───────── */

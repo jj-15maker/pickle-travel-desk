@@ -898,6 +898,8 @@
       '<section class="sec"><h2>예약 ' + (t.bookings || []).length + '건</h2><span>번호를 누르면 복사돼요</span></section>' +
       bookings +
       (wish ? wish : '') +
+      ((t.bucket || []).length ? '<section class="sec"><h2>먹고 싶은 것</h2><span>해보면 체크</span></section><div class="check-card">' +
+        t.bucket.map((b) => checkHTML(t.id, b)).join('') + '</div>' : '') +
       '<section class="sec"><h2>장소</h2><span>지도 · 택시 큰 글씨</span></section>' + placesHTML(t) +
       '</div>';
   }
@@ -940,9 +942,11 @@
 
   function checkHTML(tripId, c, cat) {
     const on = isChecked(tripId, c.id);
+    const label = c.text || c.name || '';
+    const sub = cat || c.note || '';
     return '<label class="check"><input type="checkbox" data-check="' + esc(tripId) + '|' + esc(c.id) + '"' + (on ? ' checked' : '') + ' />' +
       '<span class="box" aria-hidden="true"></span>' +
-      '<span class="txt">' + esc(c.text) + (cat ? '<span class="cat">' + esc(cat) + '</span>' : '') + '</span></label>';
+      '<span class="txt">' + esc(label) + (sub ? '<span class="cat">' + esc(sub) + '</span>' : '') + '</span></label>';
   }
 
   function moneySection(t) {
@@ -1586,6 +1590,7 @@
     setData: (d) => { data = d; indexPlaces(d); },
     renderHome: () => homeHTML(),
     renderTrip: (id) => tripHTML((data.trips || []).find((t) => t.id === id)),
+    renderTripSeg: (id, seg) => { S.seg[id] = seg; return tripHTML((data.trips || []).find((t) => t.id === id)); },
     renderTools: () => toolsHTML(),
     summary: () => ({ bookings: countBookings(), todos: countTodos(), checklist: checklistTotals() })
   };
