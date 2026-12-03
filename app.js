@@ -437,10 +437,12 @@
 
   function updateAppbar() {
     const sub = $('#appbar-sub');
-    const next = nextTrip();
-    if (next) {
-      const dd = ddayOf(next);
-      sub.textContent = next.title + ' ' + dd.text + ' · ' + next.dates;
+    let trip = null;
+    if (S.tab === 'jeju' || S.tab === 'fukuoka') trip = (data.trips || []).find((t) => t.id === S.tab);
+    if (!trip) trip = nextTrip();
+    if (trip) {
+      const dd = ddayOf(trip);
+      sub.textContent = trip.title + ' ' + dd.text + ' · ' + trip.dates;
     } else {
       sub.textContent = (data.site && data.site.tagline) || '일정·예약·준비물을 한 손에';
     }
@@ -709,7 +711,7 @@
         '</div>' +
         '<p class="trip-hero-sub">' + esc(t.dates) + ' · ' + esc(t.subtitle) + '</p>' +
         '<div class="trip-chips">' + (t.chips || []).map((c) => '<span class="chip">' + esc(c) + '</span>').join('') + '</div>' +
-        (nx ? '<p class="trip-hero-next">⏱ 다음 · ' + esc(nx.day.date.split(' ')[0]) + ' ' + esc(String(nx.item.time).slice(0, 5)) + ' ' + esc(nx.item.text.split(' · ')[0]) + '</p>' : '') +
+        (nx ? '<button class="trip-hero-next" type="button" data-act="goto-item" data-trip="' + esc(t.id) + '" data-day="' + nx.dayIndex + '" data-item="' + nx.itemIndex + '">⏱ 다음 · ' + esc(nx.day.date.split(' ')[0]) + ' ' + esc(String(nx.item.time).slice(0, 5)) + ' ' + esc(nx.item.text.split(' · ')[0]) + '</button>' : '') +
         '<div class="trip-hero-foot"><span class="progress"><i style="width:' + pct + '%"></i></span>' +
         '<span class="trip-hero-prep">준비 <b>' + done + '/' + total + '</b></span></div>' +
       '</section>' +
@@ -1126,11 +1128,10 @@
     const c = (t.cards || []).find((x) => x.id === cardId);
     if (!c) return;
     const p = c.mapPlace ? placeOf(t, c.mapPlace) : null;
-    const html = '<div class="pcard">' +
-      '<div class="pcard-top"><span class="pcard-emoji">' + c.emoji + '</span><div class="pcard-title"><b>' + esc(c.title) + '</b><span>' + esc(c.sub || '') + '</span></div><span class="tag">' + esc(c.badge || '') + '</span></div>' +
-      '<dl class="kv">' + (c.rows || []).map((r) => '<div class="kv-row"><dt>' + esc(r.k) + '</dt><dd>' + esc(r.v) + '</dd></div>').join('') + '</dl>' +
+    const html = '<div class="pcard" style="border:0;box-shadow:none;padding:0;background:transparent">' +
       ((c.lists || []).length ? (c.lists || []).map((l) => '<h4 style="margin:14px 0 6px;font-size:15px">' + esc(l.title) + '</h4><ul style="margin:0;padding-left:20px">' +
         l.items.map((x) => '<li style="font-size:15px;color:var(--ink-2);line-height:1.5;margin:3px 0">' + esc(x) + '</li>').join('') + '</ul>').join('') : '') +
+      '<dl class="kv">' + (c.rows || []).map((r) => '<div class="kv-row"><dt>' + esc(r.k) + '</dt><dd>' + esc(r.v) + '</dd></div>').join('') + '</dl>' +
       (c.note ? '<p class="note" style="font-size:13.5px;color:var(--muted);margin:12px 0 0;line-height:1.5">' + esc(c.note) + '</p>' : '') +
       ((c.codes || []).length ? '<div class="codes">' + c.codes.map(codeBtn).join('') + '</div>' : '') +
       (p ? '<div class="codes"><a class="btn" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ ' + esc(p.name) + ' 지도</a>' +
