@@ -213,6 +213,10 @@ button { font-family: inherit; }
 .tab.is-active { background: var(--green-soft); color: var(--green-d); }
 .tab.is-active .tab-ico { filter: none; opacity: 1; }
 
+.tab[data-tab="jeju"].is-active { background: var(--coral-soft); color: var(--coral); }
+.tab[data-tab="fukuoka"].is-active { background: var(--blue-soft); color: var(--blue); }
+
+
 /* ───────── 공통 ───────── */
 .sec {
   display: flex;

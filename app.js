@@ -442,7 +442,7 @@
     if (!trip) trip = nextTrip();
     if (trip) {
       const dd = ddayOf(trip);
-      sub.textContent = trip.title + ' ' + dd.text + ' · ' + trip.dates;
+      sub.textContent = trip.title + ' ' + dd.text;
     } else {
       sub.textContent = (data.site && data.site.tagline) || '일정·예약·준비물을 한 손에';
     }
@@ -832,7 +832,7 @@
     if (d.tips && d.tips.length) h += '<h4>💡 팁</h4><ul>' + d.tips.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
 
     const acts = [];
-    if (place) acts.push('<a class="btn btn-sm" href="' + esc(mapHref(place)) + '" target="_blank" rel="noopener">🗺️ 지도</a>');
+    if (place) acts.push('<a class="btn btn-sm" href="' + esc(mapHref(place)) + '" target="_blank" rel="noopener">📍 지도</a>');
     if (place && place.taxi) acts.push('<button class="btn btn-sm" type="button" data-act="taxi" data-place="' + esc(place.id) + '">🚕 큰 글씨</button>');
     if (d.card) acts.push('<button class="btn btn-sm btn-soft" type="button" data-act="card" data-card="' + esc(d.card) + '" data-trip="' + esc(t.id) + '">📋 상품 정보</button>');
     (d.codes || []).forEach((c) => acts.push('<button class="btn btn-sm" type="button" data-act="copy" data-copy="' + esc(c) + '">📋 ' + esc(c) + ' 복사</button>'));
@@ -870,7 +870,7 @@
       (p.taxi ? '<button class="btn btn-sm" type="button" data-act="taxi" data-place="' + esc(p.id) + '">🚕 큰 글씨</button>' : '') + '</div>' +
       (p.note ? '<p class="place-note">' + esc(p.note) + '</p>' : '') +
       '<p class="place-addr">' + esc(p.addr || '') + (p.addrKo ? '<br>' + esc(p.addrKo) : '') + (p.tel ? '<br>☎ ' + esc(p.tel) : '') + '</p>' +
-      '<div class="place-actions"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ 지도 열기</a></div></div>').join('') + '</div>';
+      '<div class="place-actions"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">📍 지도 열기</a></div></div>').join('') + '</div>';
   }
 
   function bookSection(t) {
@@ -881,7 +881,7 @@
         '<div class="booking-head"><b>' + esc(b.title) + '</b><span class="tag">' + esc(b.type) + '</span></div>' +
         '<ul>' + (b.rows || []).map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' +
         (codes.length ? '<div class="codes">' + codes.map((c) => codeBtn(c)).join('') + '</div>' : '') +
-        (p ? '<div class="codes"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ ' + esc(p.name) + '</a></div>' : '') +
+        (p ? '<div class="codes"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">📍 ' + esc(p.name) + '</a></div>' : '') +
         (b.note ? '<p class="note">' + esc(b.note) + '</p>' : '') +
         '</div>';
     }).join('');
@@ -890,7 +890,7 @@
 
     const wish = (t.wishlist || []).length ? '<section class="sec"><h2>가고 싶은 곳</h2><span>피클 메모</span></section>' +
       '<div class="card">' + t.wishlist.map((w) => '<div class="wish"><span class="wish-emoji">' + w.emoji + '</span><div><b>' + esc(w.name) + '</b><p>' + esc(w.note) + '</p>' +
-        (w.map ? '<div class="codes" style="margin-top:6px"><a class="btn btn-sm" href="https://maps.google.com/?q=' + encodeURIComponent(w.map) + '" target="_blank" rel="noopener">🗺️ 지도</a></div>' : '') +
+        (w.map ? '<div class="codes" style="margin-top:6px"><a class="btn btn-sm" href="https://maps.google.com/?q=' + encodeURIComponent(w.map) + '" target="_blank" rel="noopener">📍 지도</a></div>' : '') +
         '</div></div>').join('') + '</div>' : '';
 
     return '<div style="margin-top:12px">' +
@@ -918,7 +918,7 @@
       (c.note ? '<p class="note" style="font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5">' + esc(c.note) + '</p>' : '') +
       '<div class="codes">' +
         '<button class="btn btn-sm btn-soft" type="button" data-act="card" data-card="' + esc(c.id) + '" data-trip="' + esc(t.id) + '">상세 보기</button>' +
-        (c.mapPlace ? '<a class="btn btn-sm" href="' + esc(mapHref(placeOf(t, c.mapPlace))) + '" target="_blank" rel="noopener">🗺️ 지도</a>' : '') +
+        (c.mapPlace ? '<a class="btn btn-sm" href="' + esc(mapHref(placeOf(t, c.mapPlace))) + '" target="_blank" rel="noopener">📍 지도</a>' : '') +
       '</div></div>';
   }
 
@@ -977,7 +977,7 @@
       toolRow('✅', '체크리스트', '두 여행 + 공용 준비물', 'checklist') +
       toolRow('💰', '경비 · 정산', '확정 지출과 청구', 'budget') +
       (data.vjw ? toolRow('📷', '비짓재팬 QR', '3인 QR · 밝게 크게 보기', 'qr') : '') +
-      toolRow('🗺️', '지도 · 장소', '숙소·공항·병원 바로 열기', 'places') +
+      toolRow('📍', '지도 · 장소', '숙소·공항·병원 바로 열기', 'places') +
       toolRow('📲', '폰에 앱처럼 담기', '홈 화면에 추가하는 방법', 'install') +
       toolRow('🔄', '피클에게 대화 반영 요청', '아침 8시 자동 반영 + 수동 요청', 'update') +
       '<p class="footnote">날씨·환율은 앱을 열 때마다 자동으로 받아 와요. 일정·예약 변경은 매일 아침 8시에 한 번에 반영돼요.</p>';
@@ -1092,7 +1092,7 @@
           return '<div class="booking"><div class="booking-head"><b>' + esc(b.title) + '</b><span class="tag">' + esc(b.type) + '</span></div>' +
             '<ul>' + (b.rows || []).map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' +
             (codes.length ? '<div class="codes">' + codes.map(codeBtn).join('') + '</div>' : '') +
-            (p ? '<div class="codes"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ 지도</a></div>' : '') +
+            (p ? '<div class="codes"><a class="btn btn-sm" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">📍 지도</a></div>' : '') +
             '</div>';
         }).join('');
     }).join('');
@@ -1142,7 +1142,7 @@
       '<dl class="kv">' + (c.rows || []).map((r) => '<div class="kv-row"><dt>' + esc(r.k) + '</dt><dd>' + esc(r.v) + '</dd></div>').join('') + '</dl>' +
       (c.note ? '<p class="note" style="font-size:13.5px;color:var(--muted);margin:12px 0 0;line-height:1.5">' + esc(c.note) + '</p>' : '') +
       ((c.codes || []).length ? '<div class="codes">' + c.codes.map(codeBtn).join('') + '</div>' : '') +
-      (p ? '<div class="codes"><a class="btn" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">🗺️ ' + esc(p.name) + ' 지도</a>' +
+      (p ? '<div class="codes"><a class="btn" href="' + esc(mapHref(p)) + '" target="_blank" rel="noopener">📍 ' + esc(p.name) + ' 지도</a>' +
         (p.taxi ? '<button class="btn" type="button" data-act="taxi" data-place="' + esc(p.id) + '">🚕 큰 글씨</button>' : '') + '</div>' : '') +
       '</div>';
     openSheet(c.title, c.sub, html);
