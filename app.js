@@ -468,11 +468,11 @@
 
     return '' +
       '<section class="hero">' +
-        '<img class="hero-img" src="assets/pickle-hero.jpg" alt="책상에 앉아 여행을 정리하는 피클 캐릭터" />' +
+        '<div class="hero-media"><img class="hero-img" src="assets/pickle-hero.jpg" alt="책상에 앉아 여행을 정리하는 피클 캐릭터" /></div>' +
         '<div class="hero-body">' +
           '<p class="hero-kicker">ㅍ 피클 여행 비서실</p>' +
           '<h2>다가오는 여행 ' + upcoming + '건 · 확정 예약 ' + bookings + '건</h2>' +
-          '<p>카드를 누르면 준비물·주의사항·지도까지 바로 떠요.</p>' +
+          '<p class="hero-sub">카드를 누르면 준비물·주의사항·지도까지 바로 떠요.</p>' +
           '<div class="hero-dday">' + trips.map((t) => {
             const dd = ddayOf(t);
             return '<span class="dday' + (dd.tone === 'now' ? ' is-now' : '') + '">' + t.emoji + ' ' + esc(t.title.split(' ')[0]) + ' ' + esc(dd.text) + '</span>';
