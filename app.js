@@ -4,6 +4,10 @@
 (() => {
   'use strict';
 
+  window.__pickleErrors = [];
+  window.addEventListener('error', function (e) { try { window.__pickleErrors.push(String((e && e.message) || e)); } catch (x) {} });
+  window.addEventListener('unhandledrejection', function (e) { try { window.__pickleErrors.push('promise: ' + String(e && e.reason)); } catch (x) {} });
+
   const STORE_KEY = 'pickle-travel-desk:v1';
   const PIN_KEY = 'pickle_travel_pin';
   const FX_KEY = 'pickle-travel-desk:fx';
@@ -462,10 +466,11 @@
 
     return '' +
       '<section class="hero">' +
-        '<img class="hero-img" src="assets/pickle-travel-desk.png" alt="피클 캐릭터" />' +
-        '<div class="hero-text">' +
-          '<h2>' + esc('다가오는 여행 ' + upcoming + '건 · 확정 예약 ' + bookings + '건 챙겼어요') + '</h2>' +
-          '<p>' + esc(d.site.heroSub || '카드를 누르면 준비물·주의사항까지 바로 떠요.') + '</p>' +
+        '<img class="hero-img" src="assets/pickle-hero.jpg" alt="책상에 앉아 여행을 정리하는 피클 캐릭터" />' +
+        '<div class="hero-body">' +
+          '<p class="hero-kicker">ㅍ 피클 여행 비서실</p>' +
+          '<h2>다가오는 여행 ' + upcoming + '건 · 확정 예약 ' + bookings + '건</h2>' +
+          '<p>카드를 누르면 준비물·주의사항·지도까지 바로 떠요.</p>' +
           '<div class="hero-dday">' + trips.map((t) => {
             const dd = ddayOf(t);
             return '<span class="dday' + (dd.tone === 'now' ? ' is-now' : '') + '">' + t.emoji + ' ' + esc(t.title.split(' ')[0]) + ' ' + esc(dd.text) + '</span>';
@@ -473,18 +478,20 @@
         '</div>' +
       '</section>' +
 
+      shortcutsHTML() +
       liveHeadHTML() +
       '<div class="live-grid">' + weatherCardsHTML() + fxCardHTML() + '</div>' +
 
       '<section class="sec"><h2>한눈에</h2><span>숫자를 누르면 내역이 열려요</span></section>' +
       '<div class="stats">' +
-        statHTML('trips', upcoming + '건', '다가오는 여행', 'is-green', '일정·예약 보기') +
-        statHTML('bookings', bookings + '건', '확정 예약', 'is-blue', '예약번호 모음') +
-        statHTML('todos', todos + '건', '남은 할 일', 'is-amber', '할 일 확인') +
-        statHTML('checks', cl.pct + '%', '체크리스트 완료', 'is-coral', cl.done + '/' + cl.total + ' 완료') +
-        '<button class="stat" type="button" data-act="stat" data-stat="budget" style="grid-column:1/-1;min-height:64px">' +
+        statHTML('trips', upcoming + '건', '다가오는 여행', 'is-green', '일정·예약 보기', '🧳') +
+        statHTML('bookings', bookings + '건', '확정 예약', 'is-blue', '예약번호 모음', '🎫') +
+        statHTML('todos', todos + '건', '남은 할 일', 'is-amber', '할 일 확인', '📌') +
+        statHTML('checks', cl.pct + '%', '체크리스트 완료', 'is-coral', cl.done + '/' + cl.total + ' 완료', '✅') +
+        '<button class="stat stat-wide" type="button" data-act="stat" data-stat="budget">' +
+          '<span class="stat-ico" aria-hidden="true">💰</span>' +
           '<b style="font-size:22px">' + won(budgetTotal) + '</b>' +
-          '<span>확정 지출 · 경비와 정산 보기</span>' +
+          '<span>확정 지출 · 경비와 정산 보기 →</span>' +
         '</button>' +
       '</div>' +
 
@@ -511,9 +518,23 @@
     return (n.getMonth() + 1) + '/' + n.getDate() + ' (' + wd + ')';
   }
 
-  function statHTML(id, big, label, cls, hint) {
+  function statHTML(id, big, label, cls, hint, icon) {
     return '<button class="stat ' + cls + '" type="button" data-act="stat" data-stat="' + id + '">' +
+      (icon ? '<span class="stat-ico" aria-hidden="true">' + icon + '</span>' : '') +
       '<b>' + esc(big) + '</b><span>' + esc(label) + '</span><i>' + esc(hint) + ' →</i></button>';
+  }
+
+  function shortcutsHTML() {
+    const items = [
+      data.vjw ? ['qr', '📷', '비짓재팬'] : ['checklist', '✅', '체크리스트'],
+      ['calc', '🧮', '환율 계산'],
+      ['phrases', '💬', '일본어'],
+      ['taxi', '🚕', '택시 큰글씨']
+    ];
+    return '<div class="shortcuts">' + items.map(function (it) {
+      return '<button class="shortcut" type="button" data-act="' + it[0] + '">' +
+        '<span aria-hidden="true">' + it[1] + '</span>' + it[2] + '</button>';
+    }).join('') + '</div>';
   }
 
   function liveHeadHTML() {
@@ -582,6 +603,13 @@
     const ev = upcomingEvents(limit);
     if (!ev.length) return '<div class="empty">다가오는 일정이 없어요</div>';
     return ev.map((e) => {
+      if (e.kind === 'transit') {
+        return '<button class="next-item" type="button" data-act="transit">' +
+          '<span class="next-when"><b>' + esc(e.md) + '</b><span>' + esc(e.time) + '</span></span>' +
+          '<span class="next-main"><strong>' + esc(e.title) + '</strong>' +
+          '<span>' + esc(e.tripLabel) + '</span></span>' +
+          '<span class="next-go" aria-hidden="true">›</span></button>';
+      }
       const day = e.day;
       const md = day.date.split(' ')[0];
       return '<button class="next-item" type="button" data-act="goto-item" data-trip="' + esc(e.trip.id) + '" data-day="' + e.dayIndex + '" data-item="' + e.itemIndex + '">' +
@@ -595,6 +623,13 @@
   function upcomingEvents(limit) {
     const today = kstToday();
     const out = [];
+    if (data.transit) {
+      const tr = data.transit;
+      const dt = parseISO(tr.date);
+      const tm = parseClock(String(tr.detail || '').match(/\d{2}:\d{2}/) ? String(tr.detail).match(/\d{2}:\d{2}/)[0] : '');
+      if (tm) dt.setHours(tm.h, tm.m, 0, 0); else dt.setHours(9, 0, 0, 0);
+      out.push({ kind: 'transit', dt: dt, md: (dt.getMonth() + 1) + '/' + dt.getDate(), time: String(tr.detail).match(/\d{2}:\d{2}/) ? String(tr.detail).match(/\d{2}:\d{2}/)[0] : '', title: tr.title, tripLabel: tr.label + ' · ' + tr.status });
+    }
     (data.trips || []).forEach((t) => {
       (t.days || []).forEach((day, dayIndex) => {
         if (!day.iso) return;
@@ -603,7 +638,7 @@
           const tm = parseClock(item.time);
           const dt = new Date(base.getTime());
           if (tm) dt.setHours(tm.h, tm.m, 0, 0); else dt.setHours(23, 59, 0, 0);
-          out.push({ dt: dt, trip: t, day: day, dayIndex: dayIndex, item: item, itemIndex: itemIndex });
+          out.push({ kind: 'item', dt: dt, trip: t, day: day, dayIndex: dayIndex, item: item, itemIndex: itemIndex });
         });
       });
     });
@@ -662,14 +697,21 @@
   function tripHTML(t) {
     const dd = ddayOf(t);
     const seg = S.seg[t.id] || 'days';
+    const done = checkedCount(t);
+    const total = (t.checklist || []).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const nx = upcomingEvents(40).filter(function (e) { return e.trip && e.trip.id === t.id; })[0];
     return '' +
       '<section class="trip-hero theme-' + esc(t.theme) + '">' +
-        '<div class="trip-top" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<div class="trip-hero-top">' +
           '<h2>' + t.emoji + ' ' + esc(t.title) + '</h2>' +
           '<span class="dday' + (dd.tone === 'now' ? ' is-now' : '') + '">' + esc(dd.text) + '</span>' +
         '</div>' +
-        '<p>' + esc(t.dates) + ' · ' + esc(t.subtitle) + '</p>' +
+        '<p class="trip-hero-sub">' + esc(t.dates) + ' · ' + esc(t.subtitle) + '</p>' +
         '<div class="trip-chips">' + (t.chips || []).map((c) => '<span class="chip">' + esc(c) + '</span>').join('') + '</div>' +
+        (nx ? '<p class="trip-hero-next">⏱ 다음 · ' + esc(nx.day.date.split(' ')[0]) + ' ' + esc(String(nx.item.time).slice(0, 5)) + ' ' + esc(nx.item.text.split(' · ')[0]) + '</p>' : '') +
+        '<div class="trip-hero-foot"><span class="progress"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="trip-hero-prep">준비 <b>' + done + '/' + total + '</b></span></div>' +
       '</section>' +
 
       '<div class="quick-row">' + quickActions(t) + '</div>' +
@@ -692,7 +734,7 @@
     const out = [];
     if (t.id === 'fukuoka' && data.vjw) out.push('<button class="btn btn-sm btn-primary" type="button" data-act="qr">📷 비짓재팬 QR</button>');
     (t.cards || []).forEach((c) => out.push('<button class="btn btn-sm" type="button" data-act="card" data-card="' + esc(c.id) + '" data-trip="' + esc(t.id) + '">' + c.emoji + ' ' + esc(shortTitle(c.title)) + '</button>'));
-    out.push('<button class="btn btn-sm" type="button" data-act="places" data-trip="' + esc(t.id) + '">🗺️ 지도·장소</button>');
+    out.push('<button class="btn btn-sm" type="button" data-act="places" data-trip="' + esc(t.id) + '">🗺️ 지도</button>');
     out.push('<button class="btn btn-sm" type="button" data-act="checklist" data-trip="' + esc(t.id) + '">✅ 준비물</button>');
     return out.join('');
   }
@@ -714,10 +756,12 @@
       const dateParts = String(day.date).split(' ');
       const daySlots = slots.filter((s) => String(s.date).split(' ')[0] === dateParts[0]);
       const slotHtml = isOpen ? daySlots.map((s) => slotHTML(s, t)).join('') : '';
+      const isToday = day.iso && day.iso === isoToday();
       return '<div class="day' + (isOpen ? ' is-open' : '') + '">' +
         '<button class="day-head" type="button" data-act="toggle-day" data-trip="' + esc(t.id) + '" data-day="' + di + '" aria-expanded="' + isOpen + '">' +
           '<span class="day-date">' + esc(dateParts[0]) + '<span>' + esc(dateParts[1] || '') + '</span></span>' +
-          '<span class="day-title">' + esc(day.title) + '<span>' + (day.items || []).length + '개 일정</span></span>' +
+          '<span class="day-title">' + (isToday ? '<span class="day-today">오늘</span>' : '') + esc(day.title) + '<span>' + (day.items || []).length + '개 일정</span></span>' +
+          dayWxChip(t, day) +
           '<span class="day-chev" aria-hidden="true">⌄</span>' +
         '</button>' + body + slotHtml + '</div>';
     }).join('');
@@ -733,6 +777,20 @@
       if (days[i].iso && parseISO(days[i].iso) >= today) return i;
     }
     return 0;
+  }
+
+  function isoToday() {
+    const n = kstNow();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  }
+
+  function dayWxChip(t, day) {
+    const places = (data.weather && data.weather.places) || [];
+    const pl = places.filter(function (p) { return p.tripId === t.id; })[0];
+    const lw = pl && (live.wx || []).filter(function (x) { return x.id === pl.code; })[0];
+    if (!lw || !day.iso || !lw.days[day.iso]) return '';
+    const w = lw.days[day.iso];
+    return '<span class="day-wx" aria-label="예보">' + wmo(w.code)[1] + ' ' + w.max + '°/' + w.min + '°</span>';
   }
 
   function itemsHTML(t, day, di) {
@@ -798,7 +856,7 @@
         '</button>').join('') + '</div>' +
       '<div class="slot-cta">' +
         '<button class="btn btn-primary btn-block" type="button" data-act="slot-confirm" data-slot="' + esc(slot.id) + '">' +
-          (chosen ? "‘" + esc(shortOpt(chosen.name)) + "’로 피클에게 확정 요청" : '피클에게 확정 요청') + '</button>' +
+          (chosen ? '‘' + esc(chosen.name) + '’로 피클에게 확정 요청' : '피클에게 확정 요청') + '</button>' +
         '<p class="slot-hint">문구가 복사되면 피클 채팅에 붙여넣어 주세요.</p>' +
       '</div></section>';
   }
@@ -896,7 +954,7 @@
     return '' +
       '<section class="sec" style="margin-top:10px"><h2>엔화 계산기</h2><span>' + esc(fxSourceLabel()) + '</span></section>' +
       calcHTML() +
-      '<section class="sec"><h2>상황별 일본어</h2><span>누르면 큰 글씨</span></section>' +
+      '<section class="sec" id="phrases-sec"><h2>상황별 일본어</h2><span>누르면 큰 글씨</span></section>' +
       phrasesHTML() +
       '<section class="sec"><h2>도구</h2><span>여행 중 필요한 것</span></section>' +
       toolRow('📋', '예약번호 모음', countBookings() + '건 · 눌러서 복사', 'bookings') +
@@ -1090,13 +1148,13 @@
     const html = '<div class="qr-tabs">' + people.map((x) =>
       '<button class="qr-tab' + (x.id === p.id ? ' is-on' : '') + '" type="button" data-act="qr-person" data-person="' + esc(x.id) + '">' +
       esc(x.ko) + '<small>' + esc(x.rel) + '</small></button>').join('') + '</div>' +
-      '<div class="qr-figure"><img src="' + p.qr + '" alt="' + esc(p.en) + ' 비짓재팬 QR" />' +
-      '<p class="qr-caption"><b>' + esc(p.en) + '</b> · ' + esc(v.issued) + '</p></div>' +
+      '<div class="qr-figure"><img class="qr-img" src="' + p.qr + '" alt="' + esc(p.en) + ' 비짓재팬 QR" />' +
+      '<p class="qr-caption"><b>' + esc(p.en) + '</b></p></div>' +
       '<div class="codes" style="margin-top:12px">' +
-        '<button class="btn btn-primary" type="button" data-act="qr-full" data-person="' + esc(p.id) + '">🔆 밝게 크게 보기</button>' +
+        '<button class="btn btn-primary btn-block" type="button" data-act="qr-full" data-person="' + esc(p.id) + '">🔆 밝게 크게 보기</button>' +
       '</div>' +
       '<p class="qr-note">' + esc(v.note) + '</p>' +
-      '<p class="qr-note">항공 ' + esc(v.flight) + ' · 숙소 ' + esc(v.hotel) + '</p>' +
+      '<p class="qr-note">항공 ' + esc(v.flight) + ' · 숙소 ' + esc(v.hotel) + ' · ' + esc(v.issued) + '</p>' +
       '<p class="qr-note">밝게 보기는 화면을 흰색으로 바꾸고 화면 꺼짐을 막아요. 폰 밝기도 함께 올려 주세요.</p>';
     openSheet(v.title, v.sub, html, () => openQRSheet(S.qr));
   }
@@ -1111,8 +1169,24 @@
     openSheet('피클에게 대화 반영 요청', null, html);
   }
 
-  function openInstallSheet() {
-    openSheet('폰에 앱처럼 담기', null,
+  function openTransitSheet() {
+    const t = data.transit;
+    if (!t) return;
+    const dt = parseISO(t.date);
+    const md = (dt.getMonth() + 1) + '/' + dt.getDate();
+    const wd = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
+    const left = daysBetween(kstToday(), dt);
+    const html = '<div class="card"><div class="budget-total"><span>' + esc(md + ' (' + wd + ')') + '</span><b>' + esc(left > 0 ? 'D-' + left : left === 0 ? '오늘' : '지남') + '</b></div>' +
+      '<div class="budget-row"><span>구간</span><span>' + esc(t.title) + '</span></div>' +
+      '<div class="budget-row"><span>시간</span><span>' + esc(t.detail) + '</span></div>' +
+      '<div class="budget-row"><span>상태</span><span>' + esc(t.status) + '</span></div>' +
+      '<p class="budget-note">' + esc(t.note) + '</p>' +
+      '<div class="codes">' + (String(t.note).match(/\d{8}-\d{3}-\d{2}-\d{4}/g) || []).map(codeBtn).join('') + '</div>' +
+      '</div>';
+    openSheet('고속버스 예매', '아산(온양) ↔ 서울경부', html);
+  }
+
+  function openInstallSheet() {    openSheet('폰에 앱처럼 담기', null,
       '<div class="guide"><p class="guide-lead">홈 화면에 추가하면 앱처럼 열려요.</p>' +
       '<h4>iPhone (Safari)</h4><ul><li>공유 버튼 → 홈 화면에 추가</li></ul>' +
       '<h4>Android (Chrome)</h4><ul><li>⋮ 메뉴 → 홈 화면에 추가</li></ul>' +
@@ -1203,6 +1277,15 @@
     if (act === 'phrase') { openPhrase(el.dataset.phrase); return; }
     if (act === 'phrase-cat') { S.phraseCat = el.dataset.cat; renderKeepScroll(); return; }
     if (act === 'calc') { openCalcSheet(); return; }
+    if (act === 'phrases') {
+      S.tab = 'tools';
+      render();
+      setTimeout(function () {
+        const el = document.getElementById('phrases-sec');
+        if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }, 40);
+      return;
+    }
     if (act === 'calc-chip') {
       const jpy = Number(el.dataset.jpy) || 0;
       S.calc.jpy = jpy.toLocaleString('ko-KR');
@@ -1228,6 +1311,7 @@
       return;
     }
     if (act === 'update-request') { openUpdateSheet(); return; }
+    if (act === 'transit') { openTransitSheet(); return; }
   }
 
   function goTrip(id) {
