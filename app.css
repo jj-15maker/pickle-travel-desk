@@ -713,8 +713,8 @@ button { font-family: inherit; }
 .seg.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
 
 .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.quick-row .btn { flex: 1 1 calc(50% - 4px); min-width: 0; padding-left: 10px; padding-right: 10px; }
-.quick-row .btn-primary { flex-basis: 100%; }
+.quick-row .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 13.5px; }
+.quick-row .btn-primary { flex-basis: 100%; font-size: 15.5px; }
 
 /* ───────── 일정 아코디언 ───────── */
 .day {
