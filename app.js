@@ -481,6 +481,7 @@
       '</section>' +
 
       shortcutsHTML() +
+      boardingBannerHTML() +
       liveHeadHTML() +
       '<div class="live-grid">' + weatherCardsHTML() + fxCardHTML() + '</div>' +
 
@@ -537,6 +538,20 @@
       return '<button class="shortcut" type="button" data-act="' + it[0] + '">' +
         '<span aria-hidden="true">' + it[1] + '</span>' + it[2] + '</button>';
     }).join('') + '</div>';
+  }
+
+  function boardingBannerHTML() {
+    const b = data.boardingPass;
+    if (!b) return '';
+    if (b.iso) {
+      const diff = daysBetween(kstToday(), parseISO(b.iso));
+      if (diff < 0 || diff > 2) return '';
+    }
+    return '<button class="bp-banner" type="button" data-act="bp">' +
+      '<span class="bp-brand">' + esc(b.airline || '항공') + '</span>' +
+      '<span class="bp-main"><b>🎫 탑승권 QR 열기</b><span>' + esc(b.flight) + ' · ' + esc(b.route) + ' · ' + esc(b.depart) + ' 출발</span></span>' +
+      '<span class="bp-meta">' + esc(b.seat) + '<br>' + esc(b.gate) + '</span>' +
+      '<span class="bp-go" aria-hidden="true">›</span></button>';
   }
 
   function liveHeadHTML() {
@@ -734,6 +749,7 @@
 
   function quickActions(t) {
     const out = [];
+    if (t.id === 'jeju' && data.boardingPass) out.push('<button class="btn btn-sm btn-primary" type="button" data-act="bp">🎫 탑승권 QR</button>');
     if (t.id === 'fukuoka' && data.vjw) out.push('<button class="btn btn-sm btn-primary" type="button" data-act="qr">📷 비짓재팬 QR</button>');
     (t.cards || []).forEach((c) => out.push('<button class="btn btn-sm" type="button" data-act="card" data-card="' + esc(c.id) + '" data-trip="' + esc(t.id) + '">' + c.emoji + ' ' + esc(c.short || shortTitle(c.title)) + '</button>'));
     return out.join('');
@@ -832,6 +848,7 @@
     if (d.tips && d.tips.length) h += '<h4>💡 팁</h4><ul>' + d.tips.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
 
     const acts = [];
+    if (d.bp && data.boardingPass) acts.push('<button class="btn btn-sm btn-primary" type="button" data-act="bp">🎫 탑승권 QR 열기</button>');
     if (place) acts.push('<a class="btn btn-sm" href="' + esc(mapHref(place)) + '" target="_blank" rel="noopener">📍 지도</a>');
     if (place && place.taxi) acts.push('<button class="btn btn-sm" type="button" data-act="taxi" data-place="' + esc(place.id) + '">🚕 큰 글씨</button>');
     if (d.card) acts.push('<button class="btn btn-sm btn-soft" type="button" data-act="card" data-card="' + esc(d.card) + '" data-trip="' + esc(t.id) + '">📋 상품 정보</button>');
@@ -972,6 +989,7 @@
       '<section class="sec" id="phrases-sec"><h2>상황별 일본어</h2><span>누르면 큰 글씨</span></section>' +
       phrasesHTML() +
       '<section class="sec"><h2>도구</h2><span>여행 중 필요한 것</span></section>' +
+      (data.boardingPass ? toolRow('🎫', '탑승권 QR', (data.boardingPass.flight || '') + ' · ' + (data.boardingPass.route || '') + ' · ' + (data.boardingPass.depart || '') + ' 출발', 'bp') : '') +
       toolRow('📋', '예약번호 모음', countBookings() + '건 · 눌러서 복사', 'bookings') +
       toolRow('🚕', '택시 · 큰 글씨', '주소를 기사님께 화면으로', 'taxi') +
       toolRow('✅', '체크리스트', '두 여행 + 공용 준비물', 'checklist') +
@@ -1168,6 +1186,38 @@
     openSheet(v.title, v.sub, html, () => openQRSheet(S.qr));
   }
 
+  function openBoardPassSheet() {
+    const b = data.boardingPass;
+    if (!b) return;
+    const rows = [
+      ['항공편', b.flight + ' · ' + b.route],
+      ['날짜', b.date],
+      ['출발', b.depart + ' · 탑승 ' + b.board + ' (10분 전 마감)'],
+      ['좌석', b.seat + ' · ' + b.cls],
+      ['탑승구', b.gate],
+      ['예약', b.booking + ' · ' + b.baggage]
+    ];
+    const html = '<div class="qr-figure"><img class="qr-img" src="' + b.qr + '" alt="' + esc(b.flight) + ' 탑승권 바코드" />' +
+      '<p class="qr-caption"><b>' + esc(b.name) + '</b> · ' + esc(b.flight) + ' 청주 → 제주</p></div>' +
+      '<div class="codes" style="margin-top:12px">' +
+        '<button class="btn btn-primary btn-block" type="button" data-act="bp-full">🔆 밝게 크게 보기</button>' +
+      '</div>' +
+      '<dl class="kv">' + rows.map((r) => '<div class="kv-row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>' +
+      '<p class="qr-note">' + esc(b.note) + '</p>' +
+      '<p class="qr-note">' + esc(b.issued) + '</p>' +
+      '<p class="qr-note">밝게 보기는 화면을 흰색으로 바꾸고 화면 꺼짐을 막아요. 폰 밝기도 함께 올려 주세요.</p>';
+    openSheet(b.title, b.sub, html, openBoardPassSheet);
+  }
+
+  function openBoardPassFull() {
+    const b = data.boardingPass;
+    if (!b) return;
+    openFull('<div class="qr-full bp-full"><img src="' + b.qr + '" alt="' + esc(b.flight) + ' 탑승권 바코드" />' +
+      '<p class="bp-line"><b>' + esc(b.flight) + '</b> 청주 → 제주 · ' + esc(b.seat) + '</p>' +
+      '<p style="font-size:15px;color:#333">' + esc(b.depart) + ' 출발 · 탑승 ' + esc(b.board) + ' · ' + esc(b.gate) + '</p>' +
+      '<p style="font-size:13.5px;color:#666">화면을 스캔대에 대 주세요 · 화면 밝기를 최대로</p></div>', { bright: true, fullscreen: true });
+  }
+
   function openUpdateSheet() {
     const text = UPDATE_REQUEST;
     writeClipboard(text);
@@ -1278,6 +1328,8 @@
     if (act === 'tool') { openTool(el.dataset.tool); return; }
     if (act === 'card') { openCardSheet(el.dataset.trip, el.dataset.card); return; }
     if (act === 'qr') { openQRSheet(); return; }
+    if (act === 'bp') { openBoardPassSheet(); return; }
+    if (act === 'bp-full') { openBoardPassFull('/'); return; }
     if (act === 'qr-person') { openQRSheet(el.dataset.person); return; }
     if (act === 'qr-full') { openQRFull(el.dataset.person); return; }
     if (act === 'slot-opt') { S.slotPick[el.dataset.slot] = el.dataset.opt; renderKeepScroll(); return; }
@@ -1336,6 +1388,7 @@
     else if (name === 'checklist') openChecklistSheet(null);
     else if (name === 'budget') openStatSheet('budget');
     else if (name === 'qr') openQRSheet();
+    else if (name === 'bp') openBoardPassSheet();
     else if (name === 'places') openPlacesSheet(null);
     else if (name === 'install') openInstallSheet();
     else if (name === 'update') openUpdateSheet();

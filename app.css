@@ -1324,6 +1324,41 @@ button { font-family: inherit; }
 .qr-full img { width: min(88vw, 348px); margin: 0 auto; image-rendering: pixelated; }
 .qr-full p { margin: 10px 0 0; font-size: 16px; color: #333; }
 
+/* 탑승권 QR */
+.bp-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0B2E6F, #17409B);
+  color: #fff;
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+}
+.bp-banner:active { transform: scale(.995); }
+.bp-brand {
+  flex: none;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.bp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bp-main b { font-size: 16px; letter-spacing: -.2px; }
+.bp-main span { font-size: 12.5px; color: rgba(255, 255, 255, .82); }
+.bp-meta { flex: none; text-align: right; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
+.bp-go { flex: none; font-size: 20px; color: rgba(255, 255, 255, .7); }
+
+.qr-full.bp-full img { width: min(86vw, 336px); }
+.qr-full .bp-line { margin-top: 12px; font-size: 18px; font-weight: 700; color: #111; }
+
 /* ───────── 토스트 ───────── */
 .toast {
   position: fixed;
